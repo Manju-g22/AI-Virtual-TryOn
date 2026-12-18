@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Style Studio | Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-container">
+
+        <header class="dashboard-header">
+            <a href="{{ url_for('dashboard') }}" class="brand-name">
+                STYLE<span>STUDIO.</span>
+            </a>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                Logout
+            </a>
+        </header>
+
+        <section class="welcome-section">
+            <span class="welcome-label">YOUR PERSONAL FASHION SPACE</span>
+
+            <h2>Welcome, {{ user.name }}!</h2>
+
+            <p>
+                Discover your style. Explore new looks.
+                Find the outfit that feels like you.
+            </p>
+        </section>
+
+        <section class="dashboard-content">
+
+            <!-- Virtual Try-On -->
+            <div class="feature-card tryon-feature">
+                <div class="feature-icon">✦</div>
+
+                <span class="feature-label">CREATE YOUR LOOK</span>
+
+                <h3>Virtual Try-On</h3>
+
+                <p>
+                    See how different outfits look on you.
+                    Upload your photo and try your favourite styles.
+                </p>
+
+                <a href="{{ url_for('tryon') }}" class="dashboard-action">
+                    Start Try-On <span>→</span>
+                </a>
+            </div>
+
+            <!-- My Profile -->
+            <div class="feature-card profile-feature">
+                <div class="feature-icon">♙</div>
+
+                <span class="feature-label">YOUR ACCOUNT</span>
+
+                <h3>My Profile</h3>
+
+                <p>
+                    View your personal information and
+                    manage your account details.
+                </p>
+
+                <a href="{{ url_for('profile') }}" class="dashboard-action">
+                    View Profile <span>→</span>
+                </a>
+            </div>
+
+            <!-- Fashion Collection -->
+            <div class="feature-card collection-feature">
+                <div class="feature-icon">◇</div>
+
+                <span class="feature-label">EXPLORE FASHION</span>
+
+                <h3>Fashion Collection</h3>
+
+                <p>
+                    Explore clothing collections, discover
+                    new trends and find your next favourite outfit.
+                </p>
+
+                <a href="{{ url_for('fashion_collection') }}" class="dashboard-action">
+                    Explore Styles <span>→</span>
+                </a>
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>STYLE STUDIO · YOUR STYLE, YOUR WAY</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>

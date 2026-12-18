@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fashion Collection | AI Virtual Try-On</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .collection-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .collection-heading {
+            text-align: center;
+            color: #7540bd;
+            margin-bottom: 30px;
+        }
+
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .collection-card {
+            background: white;
+            padding: 28px 20px;
+            text-align: center;
+            border-radius: 18px;
+            box-shadow: 0 6px 20px rgba(80, 40, 130, 0.10);
+        }
+
+        .collection-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .collection-card h3 {
+            color: #7540bd;
+            margin-bottom: 12px;
+        }
+
+        .collection-card p {
+            color: #777;
+            line-height: 1.6;
+            min-height: 50px;
+        }
+
+        .collection-card a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 11px 22px;
+            background: #8145d0;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .back-btn {
+            display: block;
+            width: fit-content;
+            margin: 35px auto 10px;
+            padding: 12px 28px;
+            background: #8145d0;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="collection-container">
+
+        <div class="collection-heading">
+            <h1>Fashion Collection</h1>
+            <p>Explore different clothing styles and find your perfect look.</p>
+        </div>
+
+        <div class="collection-grid">
+
+            <div class="collection-card">
+                <div class="collection-icon">👕</div>
+                <h3>Tops & Shirts</h3>
+                <p>Explore shirts, T-shirts, kurtas and stylish tops.</p>
+                <a href="{{ url_for('tryon') }}">Try On</a>
+            </div>
+
+            <div class="collection-card">
+                <div class="collection-icon">👖</div>
+                <h3>Bottom Wear</h3>
+                <p>Explore trousers, jeans, shorts and other bottoms.</p>
+                <a href="{{ url_for('tryon') }}">Try On</a>
+            </div>
+
+            <div class="collection-card">
+                <div class="collection-icon">👗</div>
+                <h3>Dresses</h3>
+                <p>Discover dresses and beautiful one-piece outfits.</p>
+                <a href="{{ url_for('tryon') }}">Try On</a>
+            </div>
+
+            <div class="collection-card">
+                <div class="collection-icon">🥻</div>
+                <h3>Traditional Wear</h3>
+                <p>Explore traditional clothing and ethnic styles.</p>
+                <a href="{{ url_for('tryon') }}">Try On</a>
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | AI Virtual Try-On</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .profile-card {
+            max-width: 550px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(80, 40, 130, 0.12);
+            text-align: center;
+        }
+
+        .profile-icon {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #eee4ff;
+            color: #7941c5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            font-weight: bold;
+        }
+
+        .profile-card h2 {
+            color: #7540bd;
+            margin-bottom: 25px;
+        }
+
+        .profile-detail {
+            padding: 15px;
+            margin: 12px 0;
+            background: #f8f4ff;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .profile-detail strong {
+            display: block;
+            color: #7540bd;
+            margin-bottom: 6px;
+        }
+
+        .profile-detail span {
+            color: #555;
+            overflow-wrap: anywhere;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 28px;
+            background: #8145d0;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-card">
+
+        <div class="profile-icon">
+            {{ user.name[0]|upper }}
+        </div>
+
+        <h2>My Profile</h2>
+
+        <div class="profile-detail">
+            <strong>Full Name</strong>
+            <span>{{ user.name }}</span>
+        </div>
+
+        <div class="profile-detail">
+            <strong>Email Address</strong>
+            <span>{{ user.email }}</span>
+        </div>
+
+        <div class="profile-detail">
+            <strong>Account ID</strong>
+            <span>{{ user.id }}</span>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="back-btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</body>
+</html>

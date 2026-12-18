@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Virtual Try-On | Login</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>AI Virtual Try-On</h1>
+
+        <div class="login-card">
+
+            <h2>Welcome Back!</h2>
+
+            <p>Discover your perfect style with AI.</p>
+
+            <form action="{{ url_for('home') }}" method="POST">
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter your email" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter your password" required>
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Register</a></p>
+
+            <p><a href="{{ url_for('forgot_password') }}">Forgot Password?</a></p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

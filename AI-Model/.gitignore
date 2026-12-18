@@ -1,0 +1,49 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+ai_venv/
+.venv/
+env/
+
+# Database files
+users.db
+*.sqlite
+*.sqlite3
+
+# User uploads and generated results
+uploads/
+outputs/
+instance/
+
+# Original AI model sample data
+AI-Model/dataset/
+AI-Model/demo/forward/
+AI-Model/**/__pycache__/
+
+# Model checkpoints and large model files
+AI-Model/pretrained_checkpoint/*
+AI-Model/vgg_model/*
+*.safetensors
+*.onnx
+
+# IDE settings
+.vscode/
+.idea/
+*.idea*
+
+# Python type checking
+.mypy_cache/
+
+# Operating system files
+.DS_Store
+Thumbs.db

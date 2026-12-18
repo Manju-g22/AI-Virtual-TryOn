@@ -1,0 +1,617 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Virtual Try-On | AI Fashion</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            margin: 25px auto;
+        }
+
+        .loader {
+            width: 55px;
+            height: 55px;
+            border: 6px solid #eee;
+            border-top: 6px solid #7651c9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #generate_btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .category-section {
+            margin: 25px auto;
+            text-align: center;
+        }
+
+        .category-section label {
+            display: block;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        #category {
+            width: 250px;
+            padding: 12px;
+            border: 2px solid #7651c9;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .result-box {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+        }
+
+        .result-box img {
+            object-fit: contain;
+        }
+
+        .result-image {
+            width: 300px;
+            max-height: 500px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .download-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 13px 28px;
+            background: #7651c9;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #5e3da8;
+            transform: translateY(-2px);
+        }
+
+        /* Social sharing */
+
+        .share-section {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .share-section h4 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+
+        .share-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+        }
+
+        .instagram-btn {
+            background: linear-gradient(
+                45deg,
+                #feda75,
+                #fa7e1e,
+                #d62976,
+                #962fbf,
+                #4f5bd5
+            );
+        }
+
+        .share-note {
+            font-size: 13px;
+            margin-top: 12px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .share-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .share-btn {
+                width: 220px;
+            }
+
+            .result-image {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <h1>AI Virtual Try-On</h1>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </header>
+
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+        <h2>Virtual Try-On Studio</h2>
+        <p>Upload your photo and clothing image to explore your new style.</p>
+    </section>
+
+    <!-- Upload Form -->
+    <form id="tryon_form"
+          action="{{ url_for('generate_tryon') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <!-- Clothing Category -->
+        <div class="category-section">
+
+            <label for="category">Select Clothing Category:</label>
+
+            <select name="category" id="category" required>
+                <option value="tops">Shirts / T-shirts</option>
+                <option value="bottoms">Trousers / Shorts</option>
+                <option value="one-pieces">Dresses</option>
+            </select>
+
+        </div>
+
+        <!-- Image Upload Section -->
+        <div class="tryon-container">
+
+            <!-- Person Image -->
+            <div class="tryon-card">
+
+                <h3>1. Upload Your Photo</h3>
+                <p>Select a clear photograph of yourself.</p>
+
+                <input type="file"
+                       id="person_image"
+                       name="person_image"
+                       accept="image/png, image/jpeg"
+                       required>
+
+                <img id="person_preview"
+                     alt="Person image preview"
+                     style="display:none; width:200px; margin-top:15px; border-radius:10px;">
+
+            </div>
+
+            <!-- Clothing Image -->
+            <div class="tryon-card">
+
+                <h3>2. Upload Clothing Image</h3>
+                <p>Select the clothing you want to try on.</p>
+
+                <input type="file"
+                       id="cloth_image"
+                       name="cloth_image"
+                       accept="image/png, image/jpeg"
+                       required>
+
+                <img id="cloth_preview"
+                     alt="Clothing image preview"
+                     style="display:none; width:200px; margin-top:15px; border-radius:10px;">
+
+            </div>
+
+        </div>
+
+        <!-- Generate Button -->
+        <div class="tryon-button-container">
+
+            <button type="submit" id="generate_btn">
+                Generate Virtual Try-On
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- Loading Animation -->
+    <div class="loading-section" id="loading_section">
+
+        <div class="loader"></div>
+
+        <h3>Generating your AI try-on...</h3>
+
+        <p>Please wait. This may take a few minutes.</p>
+        <p>Do not close or refresh this page.</p>
+
+    </div>
+
+    <!-- Result Section -->
+    <section class="result-section">
+
+        <h2>Your Virtual Try-On Result</h2>
+
+        <div class="result-box">
+
+            {% if uploaded %}
+
+                <!-- Person Photo -->
+                <div>
+
+                    <h3>Your Photo</h3>
+
+                    <img src="{{ person_image_url }}"
+                         alt="Your uploaded photo"
+                         style="width:200px; max-height:300px; object-fit:contain; border-radius:10px;">
+
+                    <p>{{ person_filename }}</p>
+
+                </div>
+
+                <!-- Clothing Photo -->
+                <div>
+
+                    <h3>Clothing Image</h3>
+
+                    <img src="{{ cloth_image_url }}"
+                         alt="Uploaded clothing"
+                         style="width:200px; max-height:300px; object-fit:contain; border-radius:10px;">
+
+                    <p>{{ cloth_filename }}</p>
+
+                </div>
+
+                <!-- Generated Result -->
+                {% if result_image_url %}
+
+                    <div>
+
+                        <h3>Generated AI Try-On Result</h3>
+
+                        <img id="generated_result"
+                             src="{{ result_image_url }}"
+                             alt="AI generated virtual try-on result"
+                             class="result-image">
+
+                        <!-- Download Button -->
+                        <div class="download-container">
+
+                            <a href="{{ result_image_url }}"
+                               class="download-btn"
+                               download="AI_Virtual_TryOn_Result.png">
+
+                                &#8595; Download Result
+
+                            </a>
+
+                        </div>
+
+                        <!-- Social Share Buttons -->
+                        <div class="share-section">
+
+                            <h4>Share Your New Style!</h4>
+
+                            <div class="share-buttons">
+
+                                <!-- WhatsApp Button -->
+                                <a href="#"
+                                   class="share-btn whatsapp-btn"
+                                   id="whatsapp_share"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    <svg viewBox="0 0 24 24"
+                                         aria-hidden="true">
+                                        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.45 0 .08 5.36.08 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.22-1.63a11.95 11.95 0 0 0 5.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.21-3.5-8.42ZM12.06 21.84h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.69.97.98-3.6-.24-.37a9.86 9.86 0 0 1-1.51-5.29c0-5.45 4.43-9.88 9.88-9.88a9.8 9.8 0 0 1 6.98 2.9 9.8 9.8 0 0 1 2.89 6.99c0 5.45-4.43 9.87-9.88 9.87Z"/>
+                                    </svg>
+
+                                    Share on WhatsApp
+
+                                </a>
+
+                                <!-- Instagram Button -->
+                                <button type="button"
+                                        class="share-btn instagram-btn"
+                                        id="instagram_share">
+
+                                    <svg viewBox="0 0 24 24"
+                                         aria-hidden="true">
+                                        <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.5-3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/>
+                                    </svg>
+
+                                    Share on Instagram
+
+                                </button>
+
+                            </div>
+
+                            <p class="share-note">
+                                Instagram: Download your result and upload it to your Instagram account.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <p>Your generated image will appear here.</p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- JavaScript -->
+<script>
+
+// Image Preview Function
+function previewImage(inputId, previewId) {
+
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+
+    input.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (file) {
+
+            const allowedTypes = ["image/jpeg", "image/png"];
+
+            if (!allowedTypes.includes(file.type)) {
+
+                alert("Please select only JPG, JPEG, or PNG images.");
+
+                input.value = "";
+                preview.style.display = "none";
+
+                return;
+            }
+
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+
+        } else {
+
+            preview.style.display = "none";
+
+        }
+
+    });
+
+}
+
+// Activate Image Previews
+previewImage("person_image", "person_preview");
+previewImage("cloth_image", "cloth_preview");
+
+
+// WhatsApp Sharing
+const whatsappButton = document.getElementById("whatsapp_share");
+
+if (whatsappButton) {
+
+    const resultImage = document.getElementById("generated_result");
+
+    if (resultImage) {
+
+        const resultUrl = resultImage.src;
+
+        const message =
+            "Check out my AI Virtual Try-On result! " + resultUrl;
+
+        whatsappButton.href =
+            "https://wa.me/?text=" + encodeURIComponent(message);
+
+    }
+
+}
+
+
+// Instagram Sharing
+const instagramButton = document.getElementById("instagram_share");
+
+if (instagramButton) {
+
+    instagramButton.addEventListener("click", async function () {
+
+        const resultImage = document.getElementById("generated_result");
+
+        if (!resultImage) {
+            alert("Generated image not found.");
+            return;
+        }
+
+        try {
+
+            const response = await fetch(resultImage.src);
+
+            if (!response.ok) {
+                throw new Error("Image download failed.");
+            }
+
+            const blob = await response.blob();
+
+            const file = new File(
+                [blob],
+                "AI_Virtual_TryOn_Result.png",
+                { type: blob.type || "image/png" }
+            );
+
+            // Use native sharing where supported
+            if (navigator.canShare &&
+                navigator.canShare({ files: [file] }) &&
+                navigator.share) {
+
+                await navigator.share({
+                    files: [file],
+                    title: "My AI Virtual Try-On",
+                    text: "Check out my new style!"
+                });
+
+            } else {
+
+                // Fallback: download image and open Instagram
+                const downloadUrl = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+
+                link.href = downloadUrl;
+                link.download = "AI_Virtual_TryOn_Result.png";
+
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                URL.revokeObjectURL(downloadUrl);
+
+                window.open("https://www.instagram.com/", "_blank");
+
+                alert(
+                    "Your image has been downloaded. Open Instagram and upload the image."
+                );
+
+            }
+
+        } catch (error) {
+
+            if (error.name !== "AbortError") {
+
+                alert(
+                    "Unable to share the image. Please use Download Result and upload it manually."
+                );
+
+            }
+
+        }
+
+    });
+
+}
+
+
+// Form Validation and Loading Animation
+document.getElementById("tryon_form").addEventListener("submit", function(event) {
+
+    const personImage =
+        document.getElementById("person_image").files[0];
+
+    const clothImage =
+        document.getElementById("cloth_image").files[0];
+
+    const category =
+        document.getElementById("category").value;
+
+    if (!personImage || !clothImage) {
+
+        event.preventDefault();
+
+        alert("Please upload both your photo and clothing image.");
+
+        return;
+
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png"];
+
+    if (!allowedTypes.includes(personImage.type) ||
+        !allowedTypes.includes(clothImage.type)) {
+
+        event.preventDefault();
+
+        alert("Please select only JPG, JPEG, or PNG images.");
+
+        return;
+
+    }
+
+    if (!category) {
+
+        event.preventDefault();
+
+        alert("Please select a clothing category.");
+
+        return;
+
+    }
+
+    // Show loading animation
+    document.getElementById("loading_section").style.display = "block";
+
+    // Disable Generate Button
+    const button = document.getElementById("generate_btn");
+
+    button.disabled = true;
+
+    button.textContent = "Generating... Please Wait";
+
+});
+
+</script>
+
+</body>
+</html>
