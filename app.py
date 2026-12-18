@@ -78,6 +78,9 @@ class User(db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
 
 
+with app.app_context():
+    db.create_all()
+
 # Home / Login
 @app.route("/", methods=["GET", "POST"])
 def home():
